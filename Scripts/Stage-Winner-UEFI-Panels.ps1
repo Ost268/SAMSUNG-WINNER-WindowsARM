@@ -26,10 +26,21 @@ foreach ($item in $selected) {
     $url = $sourceBase + $item.Name
     $temp = Join-Path ([System.IO.Path]::GetTempPath()) $item.Name
     Invoke-WebRequest -Uri $url -OutFile $temp
-    [xml]$xml = Get-Content -LiteralPath $temp -Raw
-    $actualW = [string]$xml.PanelName # panel XML combines elements on one line; select explicitly
-    $width = [string]$xml.SelectSingleNode('//HorizontalActive').'#text'
-    $height = [string]$xml.SelectSingleNode('//VerticalActive').'#text'
+    # Qualcomm panel XML fragments can start with indentation before the XML
+    # declaration and contain several top-level elements rather than one root.
+    # Normalize a COPY only for validation; preserve the downloaded file bytes.
+    $panelText = Get-Content -LiteralPath $temp -Raw
+    $panelText = $panelText.TrimStart([char[]]@([char]0xFEFF, [char]0x20, [char]0x09, [char]0x0D, [char]0x0A))
+    $panelText = [regex]::Replace($panelText, '^<\?xml\b[^>]*\?>', '')
+    $xml = New-Object System.Xml.XmlDocument
+    $xml.LoadXml('<WinnerPanel>' + $panelText + '</WinnerPanel>')
+    $widthNode = $xml.SelectSingleNode('/WinnerPanel/Group[@id="Active Timing"]/HorizontalActive')
+    $heightNode = $xml.SelectSingleNode('/WinnerPanel/Group[@id="Active Timing"]/VerticalActive')
+    if ($null -eq $widthNode -or $null -eq $heightNode) {
+        throw "Panel timing fields not found in $($item.Name)"
+    }
+    $width = $widthNode.InnerText.Trim()
+    $height = $heightNode.InnerText.Trim()
     $mapping = ([string]$xml.SelectSingleNode('//DSIControllerMapping').InnerText).Trim()
     $dscNode = $xml.SelectSingleNode('//DSIDSCEnable')
     $dsc = if ($null -eq $dscNode) { 'False' } else { ([string]$dscNode.InnerText).Trim() }
