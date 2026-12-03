@@ -1,0 +1,33 @@
+{
+  "device": "Samsung Galaxy Fold SM-F900F",
+  "codename": "winner",
+  "soc": "SM8150",
+  "panel_source": {
+    "repository": "https://github.com/Ost268/Device-Binaries",
+    "revision": "d75dd85eab19cac290af80082363b93ead2168f2",
+    "directory": "winner/RawFiles"
+  },
+  "inner": {
+    "part_number": "S6E3XA0_AMB729WA01",
+    "panel_name": "AMB729WA01",
+    "file": "Display/Panels/Reference/RawFiles/ss_dsi_panel_S6E3XA0_AMB729WA01_QXGA.xml",
+    "width": 2152,
+    "height": 1536,
+    "dsi_controller_mapping": "00",
+    "dsi_lanes": 4,
+    "dsc_enabled": true,
+    "status": "selected-reference-not-hardware-tested"
+  },
+  "cover": {
+    "part_number": "S6E3FA7_AMB458WJ01",
+    "panel_name": "AMB458WJ01",
+    "file": "Display/Panels/Reference/RawFiles/ss_dsi_panel_S6E3FA7_AMB458WJ01_HD.xml",
+    "width": 720,
+    "height": 1680,
+    "dsi_controller_mapping": "01",
+    "dsi_lanes": 4,
+    "dsc_enabled": false,
+    "status": "selected-reference-not-hardware-tested"
+  },
+  "notes": "User selected the two panel references. These mappings are not enabled in UEFI or validated on physical hardware. Keep S6E3HA8 as an unselected reference."
+}
